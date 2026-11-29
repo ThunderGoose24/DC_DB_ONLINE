@@ -45,8 +45,12 @@
     var avail = {}, used = {};
     cands.forEach(function (id) { avail[id] = (avail[id] || 0) + 1; });
     picked.forEach(function (id) { used[id] = (used[id] || 0) + 1; });
+    // One action per REMAINING instance: duplicates stay individually pickable, and a chosen
+    // duplicate disappears — `left` counts down as actions are emitted.
+    var left = {};
+    Object.keys(avail).forEach(function (id) { left[id] = avail[id] - (used[id] || 0); });
     var acts = [];
-    cands.forEach(function (id) { if ((used[id] || 0) < avail[id]) acts.push({ k: 'pick', id: id }); });
+    cands.forEach(function (id) { if ((left[id] || 0) > 0) { acts.push({ k: 'pick', id: id }); left[id]--; } });
     return acts;
   }
 
@@ -375,10 +379,9 @@
     'the-cape-and-cowl': function (st, p) { useDefense(st, p, 'the-cape-and-cowl'); E.cardDraw(st, p, 2); },
     'super-speed': function (st, p) { useDefense(st, p, 'super-speed'); E.cardDraw(st, p, 2); },
     'bulletproof': function (st, p) { // draw one, then MAY destroy a discard
-      useDefense(st, p, 'bulletproof');
       E.cardDraw(st, p, 1);
-      if (!p.discards.length) return;
-      var pend = { kind: 'bp', picked: [], max: 1, optional: true };
+      if (!p.discards.length) { useDefense(st, p, 'bulletproof'); return; } // nothing to choose from: straight to Discards
+      var pend = { kind: 'bp', picked: [], max: 1, optional: true, defCard: 'bulletproof' }; // stays in hand until the choice resolves
       pend.actions = pickActs(pend, p.discards);
       E.setPending(st, pend);
     }
@@ -874,10 +877,9 @@
         break;
       }
 
-      case 'bp': // Bulletproof: may destroy a discard after defending
-        if (a.k === 'done') break;
-        removeFromLoc(p, a.id, 'discards'); E.destroyCard(st, a.id);
-        pend.picked.push(a.id);
+      case 'bp': // Bulletproof: may destroy a discard after defending (card stays in hand until this resolves)
+        if (a.k !== 'done') { removeFromLoc(p, a.id, 'discards'); E.destroyCard(st, a.id); pend.picked.push(a.id); }
+        useDefense(st, p, pend.defCard); // only now does it go to your Discards
         break;
 
       case 'dsgain': // Deathstroke: gain the chosen Line-Up card
