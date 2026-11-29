@@ -521,14 +521,12 @@ var DCENGINE = (function () {
     // Pools across ALL players ("any player owns") for the end-of-game effects.
     var heroes = 0, equipment = 0;
     owned.forEach(function (ids) { ids.forEach(function (id) { if (typeOf(id) === 'hero') heroes++; else if (typeOf(id) === 'equipment') equipment++; }); });
-    var ssTotal = 0;
-    owned.forEach(function (ids) { ssTotal += countInList(ids, 'suicide-squad'); });
     st.players.forEach(function (p, i) {
       var total = 0;
       owned[i].forEach(function (id) {
         var base = C(id).vp;
         if (id === 'bizarro') base = Math.max(1, 2 * countInList(owned[i], 'weakness')); // 2 VP per owned Weakness; none -> its printed 1 VP
-        else if (id === 'suicide-squad') base = ssTotal; // every Suicide Squad in the game counts for every one: N copies -> N^2 total
+        else if (id === 'suicide-squad') base = countInList(owned[i], 'suicide-squad'); // each copy is worth your OWN SS copies: N yours -> N^2 for you
         else if (id === 'green-arrow' && heroes >= 4) base = 5; // 4+ Heroes owned by any player
         else if (id === 'utility-belt' && equipment >= 4) base = 5; // 4+ Equipment owned by any player
         total += base;
@@ -660,6 +658,8 @@ var DCENGINE = (function () {
           st.players.forEach(function (o) { o.faceDown = false; });
           log(st, 'All Super Heroes flip face up.');
         }
+        var defHook = (DCENGINE.hooks.defeated || {})[sv]; // defeat-time effects (Atrocitus: held cards return to deck tops)
+        if (defHook) defHook(st, p);
         revealNext(st);
         break;
       }

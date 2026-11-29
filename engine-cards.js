@@ -535,14 +535,8 @@
 
   /* ================= onDefeat (Buying phase, for defeater) === */
   var onDefeat = {
-    'atrocitus': function (st, p) { // +2; held cards return to deck tops
+    'atrocitus': function (st, p) { // +2 Power; may destroy up to two of your discards
       E.addPower(st, p, 2);
-      st.players.forEach(function (o) {
-        if (!o.heldUnderPersona.length) return;
-        o.heldUnderPersona.forEach(function (id) { o.deck.push(id); }); // top of deck = end of array
-        log(st, o.name + "'s held card" + (o.heldUnderPersona.length > 1 ? 's' : '') + " return to the top of their deck.");
-        o.heldUnderPersona = [];
-      });
       if (!p.discards.length) return;
       var pend = { kind: 'at', picked: [], max: 2, optional: true, pool: p.discards.slice() };
       pend.actions = pickActs(pend, pend.pool); // options stay stable (snapshot); duplicates re-pickable
@@ -622,6 +616,18 @@
       st.players.forEach(function (o) { if (o.id !== p.id) foes.push(o.id); });
       if (!foes.length) return;
       E.setPending(st, { kind: 'jkm', idx: 0, owner: p.id, foes: foes, actions: [{ k: 'disc' }, { k: 'draw' }] });
+    }
+  };
+
+  /* ================= defeated (when an SV is DEFEATED) ========= */
+  var defeated = {
+    'atrocitus': function (st, p) { // held cards return to their owners' deck tops
+      st.players.forEach(function (o) {
+        if (!o.heldUnderPersona.length) return;
+        o.heldUnderPersona.forEach(function (id) { o.deck.push(id); }); // top of deck = end of array
+        log(st, o.name + "'s held card" + (o.heldUnderPersona.length > 1 ? 's' : '') + " return to the top of their deck.");
+        o.heldUnderPersona = [];
+      });
     }
   };
 
@@ -903,6 +909,7 @@
   DCENGINE.hooks.fa = fa;
   DCENGINE.hooks.finishAttack = finishAttack;
   DCENGINE.hooks.onDefeat = onDefeat;
+  DCENGINE.hooks.defeated = defeated;
   DCENGINE.hooks.rerouteCheck = rerouteCheck;
   DCENGINE.hooks.endOfTurn = endOfTurn;
   DCENGINE.hooks.afterPlay = afterPlay;
