@@ -410,6 +410,19 @@ var DCENGINE = (function () {
     log(st, p.name + ' gain' + (n > 1 ? 's' : '') + ' Weakness card' + (n > 1 ? 's' : '') + '.');
   }
 
+  /* Destroy a card — or, when the lobby "refill" setting is on, send a Kick/Weakness
+   * back to its public pile instead. A refilled card is no longer owned by anyone, so it
+   * scores nothing at game end. (Only ever called for cards that can actually be K/W.) */
+  function destroyCard(st, id) {
+    if (st.refillDestroyed && (id === 'kick' || id === 'weakness')) {
+      if (id === 'kick') st.kickStack.push('kick'); else st.weaknessStack.push('weakness');
+      log(st, C(id).name + " returns to its public pile.");
+    } else {
+      st.destroyed.push(id);
+      log(st, C(id).name + " is destroyed.");
+    }
+  }
+
   /* ================= clean-up & refill ================= */
   function refillLineup(st) {
     // Overflow cards (index >= 5), added by card effects such as The Anti-Monitor's
@@ -699,7 +712,7 @@ var DCENGINE = (function () {
     addPower: addPower, powerOf: powerOf,
     shuffleInPlace: shuffleInPlace, nextRand: nextRand,
     takeFromFaceDown: takeFromFaceDown, setPending: setPending, refillLineup: refillLineup,
-    gainToDiscards: gainToDiscards, gainWeakness: gainWeakness,
+    gainToDiscards: gainToDiscards, gainWeakness: gainWeakness, destroyCard: destroyCard,
     fireAttack: fireAttack, playCross: playCross,
     pushReveal: pushReveal,
     defenseCardsInHand: defenseCardsInHand

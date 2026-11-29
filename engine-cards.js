@@ -682,8 +682,7 @@
         if (a.k === 'dest') {
           st.turn._koa = true;
           removeFromLoc(p, a.id, 'discards');
-          st.destroyed.push(a.id);
-          log(st, C(a.id).name + " is destroyed.");
+          E.destroyCard(st, a.id);
         }
         break;
 
@@ -720,7 +719,7 @@
         break;
 
       case 'nth': // Nth Metal: destroy the peeked top card?
-        if (a.k === 'dest') { p.deck.pop(); st.destroyed.push(pend.id); log(st, C(pend.id).name + " is destroyed."); }
+        if (a.k === 'dest') { p.deck.pop(); E.destroyCard(st, pend.id); }
         break;
 
       case 'cf': { // Clayface: play a card you played this turn — again
@@ -733,7 +732,7 @@
       case 'lobo': // destroy up to two from hand+discards — each option carries its pile
         if (a.k === 'done') break;
         var lo = pend.pool[a.n];
-        removeFromLoc(p, a.id, lo.loc); st.destroyed.push(a.id); log(st, C(a.id).name + " is destroyed.");
+        removeFromLoc(p, a.id, lo.loc); E.destroyCard(st, a.id);
         pend.picked.push(a.n);
         if (pend.picked.length < pend.max) { keepPending = true; pend.actions = locPickActs(pend); }
         break;
@@ -741,7 +740,7 @@
       case 'hv': { // Heat Vision: destroy one from hand+discards — each option carries its pile
         if (a.k === 'done') break;
         var hvo = pend.pool[a.n];
-        removeFromLoc(p, a.id, hvo.loc); st.destroyed.push(a.id); log(st, C(a.id).name + " is destroyed.");
+        removeFromLoc(p, a.id, hvo.loc); E.destroyCard(st, a.id);
         pend.picked.push(a.n);
         break;
       }
@@ -777,7 +776,7 @@
         if (a.k === 'no') { E.addPower(st, p, 3); break; }
         if (a.k === 'go') { pend.stage = 1; keepPending = true; pend.actions = mustPickActs(pend, pend.pool); break; }
         if (a.k === 'done') break; // unreachable: no done is offered
-        removeWhere(p, a.id); st.destroyed.push(a.id); log(st, C(a.id).name + " is destroyed.");
+        removeWhere(p, a.id); E.destroyCard(st, a.id);
         pend.picked.push(a.id);
         if (pend.picked.length < pend.max) { keepPending = true; pend.actions = mustPickActs(pend, pend.pool); }
         else E.addPower(st, p, 5);
@@ -823,7 +822,7 @@
       case 'dsfa': // Deathstroke FA: destroy the chosen H/SV/E card
         if (a.loc === 'hand') { var hi = p.hand.indexOf(a.id); if (hi >= 0) p.hand.splice(hi, 1); }
         else { var di = p.discards.indexOf(a.id); if (di >= 0) p.discards.splice(di, 1); }
-        st.destroyed.push(a.id); log(st, C(a.id).name + " is destroyed.");
+        E.destroyCard(st, a.id);
         break;
 
       case 'amfa': { // Anti-Monitor FA: chosen card -> the Line-Up (base slots only)
@@ -845,7 +844,7 @@
         break;
 
       case 'bmfa': // Black Manta FA: destroy it OR discard your hand
-        if (a.k === 'dest') { st.destroyed.push(pend.id); log(st, C(pend.id).name + " is destroyed."); }
+        if (a.k === 'dest') { E.destroyCard(st, pend.id); }
         else { p.discards.push(pend.id); p.discards.push.apply(p.discards, p.hand.splice(0)); log(st, p.name + " discards their hand."); }
         break;
 
@@ -877,7 +876,7 @@
 
       case 'bp': // Bulletproof: may destroy a discard after defending
         if (a.k === 'done') break;
-        removeFromLoc(p, a.id, 'discards'); st.destroyed.push(a.id); log(st, C(a.id).name + " is destroyed.");
+        removeFromLoc(p, a.id, 'discards'); E.destroyCard(st, a.id);
         pend.picked.push(a.id);
         break;
 
@@ -888,7 +887,7 @@
 
       case 'at': // Atrocitus: destroy up to two from discards (options stay stable via snapshot pool)
         if (a.k === 'done') break;
-        removeFromLoc(p, a.id, 'discards'); st.destroyed.push(a.id); log(st, C(a.id).name + " is destroyed.");
+        removeFromLoc(p, a.id, 'discards'); E.destroyCard(st, a.id);
         pend.picked.push(a.id);
         if (pend.picked.length < pend.max) { keepPending = true; pend.actions = pickActs(pend, pend.pool); }
         break;
