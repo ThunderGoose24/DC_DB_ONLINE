@@ -65,6 +65,24 @@
     else playNow();
   });
 
+  /* Hide while an option menu / full-screen overlay is open, so the button never sits on
+   * top of them (e.g. the Final Scores player list) and can't be mistaken for a close
+   * control. It reappears as soon as the menu closes. Covers game.html's menus + lobby's
+   * settings overlay; index has none. */
+  var MENU_SELECTORS = [
+    '#peek.show', '#heroScreen.show', '#discardScreen.show', '#choiceModal.show',
+    '#resultsOverlay.show', '#confirmOverlay.show', '.overlay.open'
+  ];
+  function anyMenuOpen() {
+    for (var i = 0; i < MENU_SELECTORS.length; i++) if (document.querySelector(MENU_SELECTORS[i])) return true;
+    var po = document.getElementById('personaOverlay'); // pre-game picker: shown via display, not a class
+    if (po && getComputedStyle(po).display !== 'none') return true;
+    return false;
+  }
+  function syncMenuBtn() { btn.style.display = anyMenuOpen() ? 'none' : ''; }
+  setInterval(syncMenuBtn, 250);
+  syncMenuBtn();
+
   // Browsers block autoplay until the user interacts; start on their first tap/click/key.
   function arm() {
     document.removeEventListener('pointerdown', arm, true);
