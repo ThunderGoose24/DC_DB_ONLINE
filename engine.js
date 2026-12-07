@@ -702,6 +702,7 @@ var DCENGINE = (function () {
     cloneState: cloneState,
     scoreGame: scoreGame,
     nextRand: nextRand, // for tests
+    build: 'trident-dedupe-fix-2026-12-06', // build marker: type DCENGINE.build in the browser console to confirm the fixed engine is loaded
     hooks: {}           // filled by engine-cards.js
   };
 
