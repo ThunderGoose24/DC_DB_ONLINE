@@ -28,7 +28,9 @@
     var i = p.hand.indexOf(id);
     if (i >= 0) { p.hand.splice(i, 1); return; }
     i = p.discards.indexOf(id);
-    if (i >= 0) p.discards.splice(i, 1);
+    if (i >= 0) { p.discards.splice(i, 1); return; }
+    i = p.deck.indexOf(id);
+    if (i >= 0) p.deck.splice(i, 1);
   }
 
   /* Remove from a SPECIFIC pile (hand or discards). "Your discards" and hand-or-discard
